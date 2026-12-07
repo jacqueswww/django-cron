@@ -189,7 +189,8 @@ class CronJobManager(object):
         cron_log.end_time = get_current_time()
         cron_log.save()
 
-        if not cron_log.is_success and self.write_log:
+        # only failures: the 'Job in progress' log written before each run isn't an error
+        if cron_log.status == CronStatus.FAILED and self.write_log:
             logger.error("%s cronjob error:\n%s" % (cron_log.code, cron_log.message))
 
     def make_log_msg(self, messages):

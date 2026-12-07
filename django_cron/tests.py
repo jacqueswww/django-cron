@@ -90,6 +90,14 @@ class TestRunCrons(TransactionTestCase):
         self.assertReportedFail(test_crons.TestErrorCronJob, response)
         self.assertEqual(CronJobLog.objects.all().count(), 1)
 
+    @override_settings(DJANGO_CRON_OUTPUT_ERRORS=True)
+    @patch('django_cron.core.logger')
+    def test_output_errors_logs_failures_only(self, mock_logger):
+        self._call(self.success_cron, force=True)
+        mock_logger.error.assert_not_called()
+        self._call(self.error_cron, force=True)
+        mock_logger.error.assert_called_once()
+
     def test_not_exists_cron(self):
         response = self._call(self.does_not_exist_cron, force=True)
         self.assertIn('Make sure these are valid cron class names', response)
